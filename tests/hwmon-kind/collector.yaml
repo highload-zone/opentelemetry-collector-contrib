@@ -1,0 +1,31 @@
+receivers:
+  hostmetrics:
+    root_path: /hostfs
+    collection_interval: 2s
+    scrapers:
+      system: {}
+      hardware:
+        metrics:
+          hw.temperature: {enabled: true}
+          hw.temperature.limit: {enabled: true}
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:4317
+exporters:
+  otlp:
+    endpoint: 127.0.0.1:4317
+    tls: {insecure: true}
+    sending_queue: {enabled: false}
+  file:
+    path: /results/metrics.jsonl
+    format: json
+    flush_interval: 1s
+service:
+  pipelines:
+    metrics/source:
+      receivers: [hostmetrics]
+      exporters: [otlp]
+    metrics/capture:
+      receivers: [otlp]
+      exporters: [file]

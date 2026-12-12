@@ -1,0 +1,35 @@
+name: Hardware temperature mount test
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/hwmon-kind]
+    paths:
+      - .github/workflows/hwmon-kind.yml
+      - tests/hwmon-kind/**
+permissions:
+  contents: read
+jobs:
+  mounts:
+    if: github.repository == 'highload-zone/opentelemetry-collector-contrib'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: tests/hwmon-kind
+      - name: Check the assertions
+        run: bash tests/hwmon-kind/check-test.sh
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376
+        with:
+          cluster_name: hwmon-${{ github.run_id }}-${{ github.run_attempt }}
+          node_image: kindest/node:v1.34.0
+          kubectl_version: v1.34.0
+      - name: Exercise all three mounts
+        run: bash tests/hwmon-kind/run.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: hwmon-${{ github.run_id }}-${{ github.run_attempt }}
+          path: hwmon-results/
+          if-no-files-found: warn
