@@ -7,7 +7,7 @@ Run `bash tests/hwmon-kind/check-test.sh` with Bash and jq to test the manifests
 and positive and negative OTLP examples without a cluster. Run
 `shellcheck tests/hwmon-kind/*.sh` to lint the scripts.
 
-The GitHub Actions workflow runs on a push affecting this test on
+The GitHub Actions workflow runs on every push to
 `test/hwmon-kind` in the highload-zone fork. Manual dispatch is also possible
 once GitHub registers the workflow on the default branch. The runner needs
 Docker, kind, kubectl and jq. Do not run the cluster script against an existing
